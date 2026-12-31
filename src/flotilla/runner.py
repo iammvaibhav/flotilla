@@ -31,7 +31,7 @@ COMPONENTS = {
     "github": "gh CLI, gh login, git identity",
     "toolchain": "uv + pnpm (7-day cooldown), Node.js, agent-browser",
     "omp-binary": "omp installed if missing; old npm copies removed",
-    "netbird": "NetBird client joined with a setup key (new machines)",
+    "netbird": "NetBird client: setup key for new machines, version, daemon environment",
     "paseo-deploy": "Host in the Paseo deploy inventory (build once, copy)",
     "docker": "Docker Engine and the docker group (hosts with docker.enabled)",
     "browser": "Shared Chrome + Selkies live view + CDP proxy (hosts with browser.enabled)",
@@ -62,13 +62,14 @@ def _component_data(component: str, r: Rendered, hdir: Path,
     if component == "toolchain":
         return {"toolchain": v["toolchain"]}
     if component == "netbird":
-        key = (v.get("netbird") or {}).get("setup_key")
-        if not key:
-            return {}
-        path = hdir / "nb-key"
-        path.write_text(key)
-        path.chmod(0o600)
-        return {"setup_key_file": str(path)}
+        nb = v.get("netbird") or {}
+        data = {"version": nb.get("version"), "env": nb.get("env") or {}}
+        if nb.get("setup_key"):
+            path = hdir / "nb-key"
+            path.write_text(nb["setup_key"])
+            path.chmod(0o600)
+            data["setup_key_file"] = str(path)
+        return data
     if component == "docker":
         return {"enabled": bool((v.get("docker") or {}).get("enabled"))}
     if component == "browser":

@@ -102,7 +102,7 @@ Saving a file with a literal secret (a key named like `apiKey`, `token`, `secret
 | `browser` | Shared browser on hosts with `browser.enabled`: `lscr.io/linuxserver/chromium` (Chrome + Selkies live view) and a CDP proxy in `~/shared-chrome`, bound to the host's NetBird IP, no login or token. The desktop is fixed at `browser.width` x `browser.height` (96 DPI): viewers scale it and cannot resize it. Leaves the profile in `~/shared-chrome/config` alone. A config change recreates the container, which restarts Chrome. The `*.chrome.thevm.space` names and index page are prod's Caddy, not flotilla. |
 | `github` | `gh` (newest release older than 7 days), `gh` login from a vault token, git name and email per group. |
 | `omp-binary` | omp installed if missing; old npm-global copies removed (`omp.remove_npm_global`). |
-| `netbird` | Installs NetBird and joins with a setup key on machines that are not connected yet. Connected peers are not touched. |
+| `netbird` | Installs NetBird and joins with a setup key on machines that are not connected yet. On Linux it keeps the version in `netbird.version` and writes `netbird.env` to `/etc/sysconfig/netbird`; a change to either restarts NetBird, so apply it to one host at a time. On macOS only `NB_ENABLE_PQ_MLKEM` is applied (as the app's profile setting). |
 | `paseo-deploy` | Adds missing hosts to the Paseo deploy inventory as targets of the builder for their platform, updates the address of a host that moved and the host's `services` from the layered `paseo.services` setting (`omp: true` adds, `false` removes, unlisted services are left alone), then runs the Paseo deploy for those hosts only (`--hosts`). |
 
 Components run with pyinfra, one process per host.
